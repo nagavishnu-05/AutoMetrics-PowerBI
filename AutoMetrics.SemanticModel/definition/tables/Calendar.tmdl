@@ -1,0 +1,88 @@
+table Calendar
+	lineageTag: 3028fa23-c15a-4f8e-8280-1a0336a4e821
+	dataCategory: Time
+
+	column Date
+		isKey
+		formatString: General Date
+		lineageTag: 1a6046d5-b039-430c-9389-61aead408015
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Date]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Year
+		formatString: 0
+		lineageTag: 0fae782e-5958-4f33-a5fd-95bdf84dfabf
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Year]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Month
+		lineageTag: 5dc45a44-2a7b-453c-83a4-6924ae20ac0f
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Month]
+		sortByColumn: MonthNumber
+
+		annotation SummarizationSetBy = Automatic
+
+	column MonthNumber
+		formatString: 0
+		lineageTag: e69468d8-43e7-4b55-986d-1ba2ae7f923e
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [MonthNumber]
+
+		annotation SummarizationSetBy = Automatic
+
+	column MonthYear
+		lineageTag: 274d4660-098f-4200-860a-17830aea271c
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [MonthYear]
+		sortByColumn: YearMonthSort
+
+		annotation SummarizationSetBy = Automatic
+
+	column YearMonthSort
+		formatString: 0
+		lineageTag: 8ca137f5-3b68-4146-899b-1aed540163f5
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [YearMonthSort]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Quarter
+		lineageTag: 4c3faa19-c287-4969-98d3-382892b62ec7
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Quarter]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Calendar = calculated
+		mode: import
+		source = ```
+				
+				ADDCOLUMNS(
+				    CALENDAR(
+				        MIN(Production[Date]),
+				        MAX(Production[Date])
+				    ),
+				    "Year", YEAR([Date]),
+				    "Month", FORMAT([Date], "MMM"),
+				    "MonthNumber", MONTH([Date]),
+				    "MonthYear", FORMAT([Date], "MMM yyyy"),
+				    "YearMonthSort", YEAR([Date])*100 + MONTH([Date]),
+				    "Quarter", "Q" & QUARTER([Date])
+				)
+				
+				```
+
+	annotation PBI_Id = cf50554c8b114b83b7837ee7db222855
+

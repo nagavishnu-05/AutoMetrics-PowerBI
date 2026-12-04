@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "AutoMetrics"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "dc2ebdae-663d-408c-b47c-4ffaf41595f9"
+  }
+}

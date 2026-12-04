@@ -1,0 +1,249 @@
+table Production
+	lineageTag: 9decc1e3-dd0b-4b91-a7cd-e9de1ce9e400
+
+	measure 'Total Production' = SUM(Production[ActualUnits])
+		formatString: 0
+		lineageTag: 5acb29dd-1001-4bda-b529-ed394ae37a34
+
+	measure 'Target Production' = SUM(Production[TargetUnits])
+		formatString: 0
+		lineageTag: e47ea374-9bba-4249-a072-ae8ed492a674
+
+	measure 'Total Good Units' = [Total Production] - SUM(Production[DefectiveUnits])
+		formatString: 0
+		lineageTag: 461e1ff7-bb7c-422d-bd1b-d0c398c36d5f
+
+	measure 'Production Efficiency' = DIVIDE([Total Production], [Target Production], 0)
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 34834198-b9b4-49ea-a1c3-5df18bc0889a
+
+	measure 'Production Variance' = [Total Production] - [Target Production]
+		formatString: 0
+		lineageTag: 32a56297-d608-4f18-b74f-be7d89b76409
+
+	measure 'Total Defects' = SUM(Production[DefectiveUnits])
+		formatString: 0
+		lineageTag: 1f707e46-c927-47b9-bc22-490170f299ee
+
+	measure 'Defect Rate' = DIVIDE([Total Defects], [Total Production], 0)
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 367e6e22-8bb2-487c-ad1b-7899ed0ce08f
+
+	measure 'Quality Rate' = DIVIDE([Total Good Units], [Total Production], 0)
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 396fd7ae-e2ac-4527-900a-305fda71151b
+
+	measure DPPM = [Defect Rate] * 1000000
+		formatString: 0
+		lineageTag: e5aa9b44-03ca-4c5a-b26b-22601a7b1ae6
+
+	measure 'Total Downtime Hours' = DIVIDE(SUM(Production[DowntimeMinutes]), 60, 0)
+		formatString: 0.00
+		lineageTag: a26bc10e-b15b-461a-8cd3-94515ab4d22c
+
+	measure 'Total Operating Minutes' = SUM(Production[PlannedMinutes]) - SUM(Production[DowntimeMinutes])
+		formatString: 0
+		lineageTag: 1de38432-2b3f-4b6d-a46f-ceab36149119
+
+	measure Availability = DIVIDE([Total Operating Minutes], SUM(Production[PlannedMinutes]), 0)
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: aa9b83d4-6d04-4252-bb89-82c73590a57f
+
+	measure Performance =
+			
+			DIVIDE(
+			    SUMX(Production, Production[ActualUnits] * Production[IdealCycleMinutes]),
+			    [Total Operating Minutes],
+			    0
+			)
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: a0d627f9-b3ab-4cc4-ae0c-e485c2105149
+
+	measure OEE =
+			
+			DIVIDE(
+			    SUMX(
+			        Production,
+			        (Production[ActualUnits] - Production[DefectiveUnits]) * Production[IdealCycleMinutes]
+			    ),
+			    SUM(Production[PlannedMinutes]),
+			    0
+			)
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 1a96d128-227d-4156-87e8-4a0119420cdb
+
+	measure 'Total Manufacturing Cost' =
+			
+			SUMX(Production, Production[ActualUnits] * Production[UnitCost])
+		formatString: "₹"\ #,0.00;#,0.00\ -"₹";"₹"\ #,0.00
+		lineageTag: d845acb8-48f0-4855-9cf7-01d067fda89d
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	measure 'Rejection Cost' =
+			
+			SUMX(Production, Production[DefectiveUnits] * Production[UnitCost])
+		formatString: "₹"\ #,0;#,0\ -"₹";"₹"\ #,0
+		lineageTag: 1aaea295-1d3a-47f2-b9ae-4b1343ca4986
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	measure 'Rejection Cost Percentage' =
+			
+			DIVIDE([Rejection Cost], [Total Manufacturing Cost], 0)
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 7c6fd95a-89c1-4885-b587-41809d078a6b
+
+	column ProductionID
+		dataType: string
+		lineageTag: cb3df72f-cf1e-4933-a86c-8aa2ee707811
+		summarizeBy: none
+		sourceColumn: ProductionID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: e23fc97b-d0e8-4612-9f80-5040d12d84de
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Plant
+		dataType: string
+		lineageTag: 7eadf2a2-e91a-4aa5-9711-7f98e1f0be4d
+		summarizeBy: none
+		sourceColumn: Plant
+
+		annotation SummarizationSetBy = Automatic
+
+	column ProductionLine
+		dataType: string
+		lineageTag: ad2effbf-28e1-47f3-b1ed-6ee0fcf8fdc6
+		summarizeBy: none
+		sourceColumn: ProductionLine
+
+		annotation SummarizationSetBy = Automatic
+
+	column MachineID
+		dataType: string
+		lineageTag: c8ac8f3f-1a86-4fb3-81de-d6ea6a6bf13b
+		summarizeBy: none
+		sourceColumn: MachineID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Product
+		dataType: string
+		lineageTag: d55ac7bf-9478-48cc-bc8e-b01a87b48280
+		summarizeBy: none
+		sourceColumn: Product
+
+		annotation SummarizationSetBy = Automatic
+
+	column Shift
+		dataType: string
+		lineageTag: f777c8e8-698b-49e0-b2ae-60e90a382230
+		summarizeBy: none
+		sourceColumn: Shift
+
+		annotation SummarizationSetBy = Automatic
+
+	column TargetUnits
+		dataType: int64
+		formatString: 0
+		lineageTag: f9e17967-2e68-4de2-8dbb-09220e70d91d
+		summarizeBy: sum
+		sourceColumn: TargetUnits
+
+		annotation SummarizationSetBy = Automatic
+
+	column ActualUnits
+		dataType: int64
+		formatString: 0
+		lineageTag: 641a48a7-2612-43e4-ad3d-19bdf5b1c354
+		summarizeBy: sum
+		sourceColumn: ActualUnits
+
+		annotation SummarizationSetBy = Automatic
+
+	column DefectiveUnits
+		dataType: int64
+		formatString: 0
+		lineageTag: 533fcbab-edda-433a-9683-bf92250e4d86
+		summarizeBy: sum
+		sourceColumn: DefectiveUnits
+
+		annotation SummarizationSetBy = Automatic
+
+	column PlannedMinutes
+		dataType: int64
+		formatString: 0
+		lineageTag: 251771cb-01b6-4af3-b16d-e1e21713e65c
+		summarizeBy: sum
+		sourceColumn: PlannedMinutes
+
+		annotation SummarizationSetBy = Automatic
+
+	column DowntimeMinutes
+		dataType: int64
+		formatString: 0
+		lineageTag: 15c54f6e-729a-4eac-aefb-ada4ea462f57
+		summarizeBy: sum
+		sourceColumn: DowntimeMinutes
+
+		annotation SummarizationSetBy = Automatic
+
+	column DowntimeReason
+		dataType: string
+		lineageTag: 211f8826-b817-45a6-8645-10ae6bd8d9bd
+		summarizeBy: none
+		sourceColumn: DowntimeReason
+
+		annotation SummarizationSetBy = Automatic
+
+	column DefectType
+		dataType: string
+		lineageTag: f2452334-34c1-498a-ba87-02ad3ea25302
+		summarizeBy: none
+		sourceColumn: DefectType
+
+		annotation SummarizationSetBy = Automatic
+
+	column UnitCost
+		dataType: int64
+		formatString: 0
+		lineageTag: 9a2efe4a-2bc3-4c36-8223-dcd706b436dd
+		summarizeBy: sum
+		sourceColumn: UnitCost
+
+		annotation SummarizationSetBy = Automatic
+
+	column IdealCycleMinutes
+		dataType: double
+		lineageTag: 79c9e809-9c75-41b0-86d0-2af4fc86e362
+		summarizeBy: sum
+		sourceColumn: IdealCycleMinutes
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition Production = m
+		mode: import
+		source =
+				let
+				  Source = Csv.Document(File.Contents("C:\Users\Nagavishnu Karthik\Downloads\AutoMetrics_Production.csv"), [Delimiter = ",", Columns = 16, QuoteStyle = QuoteStyle.None]),
+				  #"Promoted headers" = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				  #"Changed column type" = Table.TransformColumnTypes(#"Promoted headers", {{"ProductionID", type text}, {"Date", type date}, {"Plant", type text}, {"ProductionLine", type text}, {"MachineID", type text}, {"Product", type text}, {"Shift", type text}, {"TargetUnits", Int64.Type}, {"ActualUnits", Int64.Type}, {"DefectiveUnits", Int64.Type}, {"PlannedMinutes", Int64.Type}, {"DowntimeMinutes", Int64.Type}, {"DowntimeReason", type text}, {"DefectType", type text}, {"UnitCost", Int64.Type}, {"IdealCycleMinutes", type number}}, "en-US")
+				in
+				  #"Changed column type"
+
+	changedProperty = Name
+
+	annotation PBI_ResultType = Table
+
